@@ -2,17 +2,13 @@ var webpack = require('webpack');
 
 module.exports = {
     entry: [
-        './src/bundle.js'
+        './test/test.js'
     ],
     output: {
         path: __dirname,
-        filename: './dist/react-konva.bundle.js',
+        filename: './test/test.bundle.js',
         libraryTarget: "var",
         library: "ReactKonva"
-    },
-    externals: {
-        // "react": "React",
-        "konva": "Konva"
     },
     module: {
         loaders: [
@@ -25,12 +21,5 @@ module.exports = {
                 }
             }
         ]
-    },
-    plugins: [
-        new webpack.DefinePlugin({
-            'process.env': {
-                'NODE_ENV': JSON.stringify('production')
-            }
-        })
-    ]
+    }
 };
