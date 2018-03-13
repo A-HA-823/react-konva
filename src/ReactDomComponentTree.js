@@ -14,7 +14,6 @@ const internalInstanceKey = '__reactInternalInstance$' + randomKey;
  * ReactDOMTextComponent instance ancestor.
  */
 export function getClosestInstanceFromNode(node) {
-  console.log(node);
   if (node[internalInstanceKey]) {
     return node[internalInstanceKey];
   }
