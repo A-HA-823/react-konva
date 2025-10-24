@@ -1,8 +1,7 @@
 // @ts-nocheck
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import sinon from 'sinon';
-import { expect } from 'chai';
+import { vi, expect } from 'vitest';
 import Konva from 'konva';
 import useImage from 'use-image';
 
@@ -19,7 +18,7 @@ import {
   Transformer,
 } from '../src/ReactKonva';
 
-global.IS_REACT_ACT_ENVIRONMENT = true;
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 // Suppress console warnings about act() for custom reconciler updates
 const originalConsoleError = console.error;
@@ -59,7 +58,7 @@ const render = async (component) => {
 
 describe('initial mounting and refs', () => {
   it('trigger effect hooks', async () => {
-    const func = sinon.fake();
+    const func = vi.fn();
     const App = () => {
       React.useEffect(() => {
         func();
@@ -68,13 +67,13 @@ describe('initial mounting and refs', () => {
       return <Stage ref={ref} />;
     };
     await render(React.createElement(App));
-    expect(func.calledOnce).equals(true);
+    expect(func).toHaveBeenCalledOnce();
   });
 
   it('can set reference to stage', async () => {
     const App = () => {
       React.useEffect(() => {
-        expect(ref.current instanceof Konva.Stage).to.be.true;
+        expect(ref.current instanceof Konva.Stage).toBe(true);
       });
       const ref = React.useRef<Konva.Stage>(null);
       return <Stage ref={ref} />;
@@ -93,7 +92,7 @@ describe('initial mounting and refs', () => {
       rectRef = React.useRef<Konva.Rect>(null);
 
       React.useEffect(() => {
-        expect(stageRef.current instanceof Konva.Stage).to.be.true;
+        expect(stageRef.current instanceof Konva.Stage).toBe(true);
       });
 
       return (
@@ -105,10 +104,10 @@ describe('initial mounting and refs', () => {
       );
     };
     await render(React.createElement(App));
-    expect(stageRef.current instanceof Konva.Stage).to.be.true;
-    expect(layerRef.current instanceof Konva.Layer).to.be.true;
-    expect(rectRef.current instanceof Konva.Rect).to.be.true;
-    expect(rectRef.current.getAttr('ref')).to.be.undefined;
+    expect(stageRef.current instanceof Konva.Stage).toBe(true);
+    expect(layerRef.current instanceof Konva.Layer).toBe(true);
+    expect(rectRef.current instanceof Konva.Rect).toBe(true);
+    expect(rectRef.current.getAttr('ref')).toBeUndefined();
   });
 
   it('no fail on no ref', async () => {
@@ -121,7 +120,7 @@ describe('initial mounting and refs', () => {
         <Stage
           ref={(node) => {
             if (node) {
-              expect(node instanceof Konva.Stage).to.be.true;
+              expect(node instanceof Konva.Stage).toBe(true);
             }
           }}
         />
@@ -134,7 +133,7 @@ describe('initial mounting and refs', () => {
     const App = ({ width, height }) => {
       const ref = React.useRef<Konva.Stage>(null);
       React.useEffect(() => {
-        expect(ref.current?.width()).equals(100);
+        expect(ref.current?.width()).toBe(100);
       });
       return <Stage ref={ref} width={width} height={height} />;
     };
@@ -151,7 +150,7 @@ describe('initial mounting and refs', () => {
       const ref = React.useRef<Konva.Rect>(null);
       const stageRef = React.useRef<Konva.Stage>(null);
       React.useEffect(() => {
-        expect((ref.current as any) instanceof Konva.Rect).to.be.true;
+        expect((ref.current as any) instanceof Konva.Rect).toBe(true);
       });
       return (
         <Stage ref={stageRef} name="hello">
@@ -222,7 +221,7 @@ describe('initial mounting and refs', () => {
       const ref = React.useRef();
       React.useEffect(() => {
         effectRun = true;
-        expect((ref.current as any) instanceof Konva.Rect).to.be.true;
+        expect((ref.current as any) instanceof Konva.Rect).toBe(true);
       });
       return (
         <Layer>
@@ -239,7 +238,7 @@ describe('initial mounting and refs', () => {
       );
     };
     await render(<App />);
-    expect(effectRun).to.be.true;
+    expect(effectRun).toBe(true);
   });
 });
 
@@ -266,7 +265,7 @@ describe('Test stage component', async function () {
     await React.act(() => {
       stage.simulateMouseDown({ x: 50, y: 50 });
     });
-    expect(eventCount).to.equal(1);
+    expect(eventCount).toBe(1);
   });
 
   it('unmount stage should destroy it from Konva', async () => {
@@ -286,7 +285,7 @@ describe('Test stage component', async function () {
     const { stage, rerender } = await render(<App />);
     const stagesNumber = Konva.stages.length;
     await rerender(<App skipStage />);
-    expect(Konva.stages.length).to.equal(stagesNumber - 1);
+    expect(Konva.stages.length).toBe(stagesNumber - 1);
   });
 
   it('test null event', async function () {
@@ -322,8 +321,8 @@ describe('Test stage component', async function () {
     }
 
     const { stage } = await render(<App />);
-    expect(stage.id()).to.equal('hello');
-    expect(stage.container().id).to.equal('hello');
+    expect(stage.id()).toBe('hello');
+    expect(stage.container().id).toBe('hello');
   });
 });
 
@@ -360,14 +359,14 @@ describe('Test props setting', async function () {
     };
 
     await setProps({ rectProps: props1 });
-    expect(rect.width()).to.equal(100);
+    expect(rect.width()).toBe(100);
 
     const props2 = {
       width: 200,
       height: 100,
     };
     await setProps({ rectProps: props2 });
-    expect(rect.width()).to.equal(200);
+    expect(rect.width()).toBe(200);
   });
   it('can update component events', async () => {
     const rect = stage.findOne('Rect');
@@ -376,20 +375,20 @@ describe('Test props setting', async function () {
       onClick: () => {},
     };
     await setProps({ rectProps: props1 });
-    expect(rect.eventListeners.click.length).to.equal(1);
-    expect(rect.eventListeners.click[0].handler).to.equal(props1.onClick);
+    expect(rect.eventListeners.click.length).toBe(1);
+    expect(rect.eventListeners.click[0].handler).toBe(props1.onClick);
 
     const props2 = {
       onClick: () => {},
     };
     await setProps({ rectProps: props2 });
-    expect(rect.eventListeners.click.length).to.equal(1);
-    expect(rect.eventListeners.click[0].handler).to.equal(props2.onClick);
+    expect(rect.eventListeners.click.length).toBe(1);
+    expect(rect.eventListeners.click[0].handler).toBe(props2.onClick);
   });
 
   it('updating props should call layer redraw', async () => {
     const layer = stage.findOne('Layer');
-    sinon.spy(layer, 'batchDraw');
+    vi.spyOn(layer, 'batchDraw');
     await setProps({
       rectProps: {
         fill: 'green',
@@ -400,7 +399,7 @@ describe('Test props setting', async function () {
         fill: 'red',
       },
     });
-    expect(layer.batchDraw.callCount).to.equal(2);
+    expect(layer.batchDraw).toHaveBeenCalledTimes(2);
   });
 
   it('unset props', async () => {
@@ -411,11 +410,11 @@ describe('Test props setting', async function () {
         x: 10,
       },
     });
-    expect(rect.fill()).to.equal('red');
+    expect(rect.fill()).toBe('red');
 
     await setProps({ rectProps: {} });
-    expect(!!rect.fill()).to.equal(false);
-    expect(rect.x()).to.equal(0);
+    expect(!!rect.fill()).toBe(false);
+    expect(rect.x()).toBe(0);
   });
 
   it('do not overwrite properties if that changed manually', async () => {
@@ -426,7 +425,7 @@ describe('Test props setting', async function () {
         x: 10,
       },
     });
-    expect(rect.x()).to.equal(10);
+    expect(rect.x()).toBe(10);
 
     // change position manually
     rect.x(20);
@@ -437,7 +436,7 @@ describe('Test props setting', async function () {
         x: 10,
       },
     });
-    expect(rect.x()).to.equal(20);
+    expect(rect.x()).toBe(20);
   });
 
   it('overwrite properties if that changed manually in strict-mode', async () => {
@@ -449,7 +448,7 @@ describe('Test props setting', async function () {
         x: 10,
       },
     });
-    expect(rect.x()).to.equal(10);
+    expect(rect.x()).toBe(10);
 
     // change position manually
     rect.x(20);
@@ -460,7 +459,7 @@ describe('Test props setting', async function () {
         x: 10,
       },
     });
-    expect(rect.x()).to.equal(10);
+    expect(rect.x()).toBe(10);
     useStrictMode(false);
   });
 
@@ -472,7 +471,7 @@ describe('Test props setting', async function () {
         x: 10,
       },
     });
-    expect(rect.x()).to.equal(10);
+    expect(rect.x()).toBe(10);
 
     // change position manually
     rect.x(20);
@@ -484,7 +483,7 @@ describe('Test props setting', async function () {
         _useStrictMode: true,
       },
     });
-    expect(rect.x()).to.equal(10);
+    expect(rect.x()).toBe(10);
   });
 });
 
@@ -543,52 +542,52 @@ describe('test lifecycle methods', () => {
 
   it('test mount', async () => {
     const props = {
-      // componentWillMount: sinon.spy(),
-      componentDidMount: sinon.spy(),
+      // componentWillMount: vi.fn(),
+      componentDidMount: vi.fn(),
     };
     await render(<App {...props} />);
 
-    // expect(props.componentWillMount.called).to.equal(true);
-    expect(props.componentDidMount.called).to.equal(true);
+    // expect(props.componentWillMount).toHaveBeenCalled();
+    expect(props.componentDidMount).toHaveBeenCalled();
   });
 
   it('test update', async () => {
     const props = {
-      // componentWillMount: sinon.spy(),
-      componentDidMount: sinon.spy(),
-      // componentWillReceiveProps: sinon.spy(),
-      shouldComponentUpdate: sinon.spy(),
-      // componentWillUpdate: sinon.spy(),
-      componentDidUpdate: sinon.spy(),
-      componentWillUnmount: sinon.spy(),
+      // componentWillMount: vi.fn(),
+      componentDidMount: vi.fn(),
+      // componentWillReceiveProps: vi.fn(),
+      shouldComponentUpdate: vi.fn(),
+      // componentWillUpdate: vi.fn(),
+      componentDidUpdate: vi.fn(),
+      componentWillUnmount: vi.fn(),
     };
     const { rerender } = await render(<App {...props} />);
     await setProps(rerender, props);
 
-    // expect(props.componentWillMount.called).to.equal(true);
-    expect(props.shouldComponentUpdate.called).to.equal(true);
-    // expect(props.componentWillUpdate.called).to.equal(true);
-    expect(props.componentDidUpdate.called).to.equal(true);
+    // expect(props.componentWillMount).toHaveBeenCalled();
+    expect(props.shouldComponentUpdate).toHaveBeenCalled();
+    // expect(props.componentWillUpdate).toHaveBeenCalled();
+    expect(props.componentDidUpdate).toHaveBeenCalled();
   });
 
   it('test remove', async () => {
     const props = {
-      // componentWillMount: sinon.spy(),
-      componentDidMount: sinon.spy(),
-      // componentWillReceiveProps: sinon.spy(),
-      shouldComponentUpdate: sinon.spy(),
-      // componentWillUpdate: sinon.spy(),
-      componentDidUpdate: sinon.spy(),
-      componentWillUnmount: sinon.spy(),
+      // componentWillMount: vi.fn(),
+      componentDidMount: vi.fn(),
+      // componentWillReceiveProps: vi.fn(),
+      shouldComponentUpdate: vi.fn(),
+      // componentWillUpdate: vi.fn(),
+      componentDidUpdate: vi.fn(),
+      componentWillUnmount: vi.fn(),
     };
     const { rerender, stage } = await render(<App {...props} />);
-    expect(stage.findOne('Rect')).to.not.equal(undefined);
+    expect(stage.findOne('Rect')).not.toEqual(undefined);
 
     props.dontDrawChildren = props;
     await setProps(rerender, props);
-    expect(stage.findOne('Rect')).to.equal(undefined);
+    expect(stage.findOne('Rect')).toEqual(undefined);
     // This line don't work... why????
-    expect(props.componentWillUnmount.called).to.equal(true);
+    expect(props.componentWillUnmount).toHaveBeenCalled();
   });
 });
 
@@ -604,8 +603,8 @@ describe('Test Events', async function () {
   }
 
   it('should remove events on unmount', async function () {
-    const onClickRect = sinon.spy();
-    const onClickExternal = sinon.spy();
+    const onClickRect = vi.fn();
+    const onClickExternal = vi.fn();
 
     const { stage, rerender } = await render(
       <App onClick={onClickRect} shouldDrawLayer />
@@ -618,29 +617,29 @@ describe('Test Events', async function () {
     const layer = stage.findOne('Layer');
     layer.on('click', onClickExternal);
 
-    expect(onClickRect.callCount).to.equal(0);
-    expect(onClickExternal.callCount).to.equal(0);
+    expect(onClickRect).toHaveBeenCalledTimes(0);
+    expect(onClickExternal).toHaveBeenCalledTimes(0);
 
     layer._fire('click', {});
-    expect(onClickRect.callCount).to.equal(1);
-    expect(onClickExternal.callCount).to.equal(1);
+    expect(onClickRect).toHaveBeenCalledTimes(1);
+    expect(onClickExternal).toHaveBeenCalledTimes(1);
 
     // remove layer
     await setProps({ shouldDrawLayer: false });
 
-    expect(layer.getParent()).to.equal(null);
+    expect(layer.getParent()).toEqual(null);
 
     layer._fire('click', {});
 
-    expect(onClickRect.callCount).to.equal(1);
-    expect(onClickExternal.callCount).to.equal(2);
+    expect(onClickRect).toHaveBeenCalledTimes(1);
+    expect(onClickExternal).toHaveBeenCalledTimes(2);
   });
 });
 
 describe('Bad structure', () => {
   it('No dom inside Konva', async function () {
     const originalError = console.error;
-    const error = sinon.spy();
+    const error = vi.fn();
     console.error = error;
     class App extends React.Component {
       render() {
@@ -655,8 +654,8 @@ describe('Bad structure', () => {
     }
 
     const { stage } = await render(<App />);
-    expect(error.callCount).to.equal(1);
-    expect(error.firstCall.args[0]).to.include(
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error.mock.calls[0][0]).toContain(
       'Konva has no node with the type div'
     );
     console.error = originalError;
@@ -683,13 +682,13 @@ describe('Check id saving', () => {
     }
 
     const { stage, rerender } = await render(<App />);
-    expect(stage.findOne('#rect1').fill()).to.equal('red');
-    expect(stage.findOne('#rect2').fill()).to.equal('green');
+    expect(stage.findOne('#rect1').fill()).toBe('red');
+    expect(stage.findOne('#rect2').fill()).toBe('green');
 
     await rerender(<App drawAsGroup />);
 
-    expect(stage.findOne('#rect1').fill()).to.equal('red');
-    expect(stage.findOne('#rect2').fill()).to.equal('green');
+    expect(stage.findOne('#rect1').fill()).toBe('red');
+    expect(stage.findOne('#rect2').fill()).toBe('green');
   });
 });
 
@@ -712,12 +711,12 @@ describe('Test drawing calls', () => {
       }
     }
 
-    expect(Konva.Layer.prototype.batchDraw.callCount).to.equal(undefined);
-    sinon.spy(Konva.Layer.prototype, 'batchDraw');
+    expect((Konva.Layer.prototype.batchDraw as any).mock).toBeUndefined();
+    vi.spyOn(Konva.Layer.prototype, 'batchDraw');
     const { stage } = await render(<App />);
 
-    expect(Konva.Layer.prototype.batchDraw.called).to.equal(true);
-    Konva.Layer.prototype.batchDraw.restore();
+    expect(Konva.Layer.prototype.batchDraw).toHaveBeenCalled();
+    vi.restoreAllMocks();
   });
 
   it('Draw layer on node add', async function () {
@@ -732,12 +731,12 @@ describe('Test drawing calls', () => {
     }
 
     const { stage, rerender } = await render(<App />);
-    sinon.spy(Konva.Layer.prototype, 'batchDraw');
-    expect(Konva.Layer.prototype.batchDraw.callCount).to.equal(0);
+    vi.spyOn(Konva.Layer.prototype, 'batchDraw');
+    expect(Konva.Layer.prototype.batchDraw).toHaveBeenCalledTimes(0);
     await rerender(<App showRect />);
 
-    expect(Konva.Layer.prototype.batchDraw.callCount).to.equal(1);
-    Konva.Layer.prototype.batchDraw.restore();
+    expect(Konva.Layer.prototype.batchDraw).toHaveBeenCalledTimes(1);
+    vi.restoreAllMocks();
   });
 
   it('Draw layer on node remove', async function () {
@@ -752,19 +751,18 @@ describe('Test drawing calls', () => {
     }
 
     const { stage, rerender } = await render(<App />);
-    sinon.spy(Konva.Layer.prototype, 'batchDraw');
-    expect(Konva.Layer.prototype.batchDraw.callCount).to.equal(0);
+    vi.spyOn(Konva.Layer.prototype, 'batchDraw');
+    expect(Konva.Layer.prototype.batchDraw).toHaveBeenCalledTimes(0);
     await rerender(<App hideRect />);
 
-    expect(Konva.Layer.prototype.batchDraw.callCount).to.equal(1);
-    Konva.Layer.prototype.batchDraw.restore();
+    expect(Konva.Layer.prototype.batchDraw).toHaveBeenCalledTimes(1);
+    vi.restoreAllMocks();
   });
 });
 
 describe('test reconciler', () => {
   afterEach(() => {
-    Konva.Layer.prototype.batchDraw.restore &&
-      Konva.Layer.prototype.batchDraw.restore();
+    vi.restoreAllMocks();
   });
 
   it('add before', async function () {
@@ -782,14 +780,15 @@ describe('test reconciler', () => {
     }
 
     const { stage, rerender } = await render(<App />);
-    sinon.spy(Konva.Layer.prototype, 'batchDraw');
+    vi.spyOn(Konva.Layer.prototype, 'batchDraw');
     await rerender(<App drawMany />);
 
     const layer = stage.children[0];
-    expect(layer.children[0].name()).to.equal('rect1');
-    expect(layer.children[1].name()).to.equal('rect2');
-    expect(Konva.Layer.prototype.batchDraw.callCount >= 1).to.equal(true);
-    Konva.Layer.prototype.batchDraw.restore();
+    expect(layer.children[0].name()).toEqual('rect1');
+    expect(layer.children[1].name()).toEqual('rect2');
+    expect(
+      (Konva.Layer.prototype.batchDraw as any).mock.calls.length >= 1
+    ).toBe(true);
   });
 
   it('add before (mane)', async function () {
@@ -814,9 +813,9 @@ describe('test reconciler', () => {
     await rerender(<App drawMany />);
 
     const layer = stage.children[0];
-    expect(layer.children[0].name()).to.equal('rect1');
-    expect(layer.children[1].name()).to.equal('rect2');
-    expect(layer.children[2].name()).to.equal('rect3');
+    expect(layer.children[0].name()).toBe('rect1');
+    expect(layer.children[1].name()).toBe('rect2');
+    expect(layer.children[2].name()).toBe('rect3');
   });
 
   it('add after', async function () {
@@ -834,14 +833,13 @@ describe('test reconciler', () => {
     }
 
     const { stage, rerender } = await render(<App />);
-    sinon.spy(Konva.Layer.prototype, 'batchDraw');
+    vi.spyOn(Konva.Layer.prototype, 'batchDraw');
     await rerender(<App drawMany />);
 
     const layer = stage.children[0];
-    expect(layer.children[0].name()).to.equal('rect1');
-    expect(layer.children[1].name()).to.equal('rect2');
-    expect(Konva.Layer.prototype.batchDraw.callCount).to.equal(1);
-    Konva.Layer.prototype.batchDraw.restore();
+    expect(layer.children[0].name()).toEqual('rect1');
+    expect(layer.children[1].name()).toEqual('rect2');
+    expect(Konva.Layer.prototype.batchDraw).toHaveBeenCalledTimes(1);
   });
 
   it('change order', async function () {
@@ -863,9 +861,9 @@ describe('test reconciler', () => {
     const { stage, rerender } = await render(<App kids={kids} />);
     const layer = stage.children[0];
 
-    expect(layer.children[0].name()).to.equal('rect1');
-    expect(layer.children[1].name()).to.equal('rect2');
-    expect(layer.children[2].name()).to.equal('rect3');
+    expect(layer.children[0].name()).toBe('rect1');
+    expect(layer.children[1].name()).toBe('rect2');
+    expect(layer.children[2].name()).toBe('rect3');
 
     // last to first
     kids = [
@@ -874,9 +872,9 @@ describe('test reconciler', () => {
       <Rect key="2" name="rect2" />,
     ];
     await rerender(<App kids={kids} />);
-    expect(layer.children[0].name()).to.equal('rect3');
-    expect(layer.children[1].name()).to.equal('rect1');
-    expect(layer.children[2].name()).to.equal('rect2');
+    expect(layer.children[0].name()).toBe('rect3');
+    expect(layer.children[1].name()).toBe('rect1');
+    expect(layer.children[2].name()).toBe('rect2');
 
     // second to first
     kids = [
@@ -887,9 +885,9 @@ describe('test reconciler', () => {
 
     await rerender(<App kids={kids} />);
 
-    expect(layer.children[0].name()).to.equal('rect1');
-    expect(layer.children[1].name()).to.equal('rect3');
-    expect(layer.children[2].name()).to.equal('rect2');
+    expect(layer.children[0].name()).toBe('rect1');
+    expect(layer.children[1].name()).toBe('rect3');
+    expect(layer.children[2].name()).toBe('rect2');
 
     kids = [
       <Rect key="2" name="rect2" />,
@@ -898,9 +896,9 @@ describe('test reconciler', () => {
     ];
     await rerender(<App kids={kids} />);
 
-    expect(layer.children[0].name()).to.equal('rect2');
-    expect(layer.children[1].name()).to.equal('rect1');
-    expect(layer.children[2].name()).to.equal('rect3');
+    expect(layer.children[0].name()).toBe('rect2');
+    expect(layer.children[1].name()).toBe('rect1');
+    expect(layer.children[2].name()).toBe('rect3');
 
     kids = [
       <Rect key="4" name="rect4" />,
@@ -910,10 +908,10 @@ describe('test reconciler', () => {
     ];
     await rerender(<App kids={kids} />);
 
-    expect(layer.children[0].name()).to.equal('rect4');
-    expect(layer.children[1].name()).to.equal('rect2');
-    expect(layer.children[2].name()).to.equal('rect1');
-    expect(layer.children[3].name()).to.equal('rect3');
+    expect(layer.children[0].name()).toBe('rect4');
+    expect(layer.children[1].name()).toBe('rect2');
+    expect(layer.children[2].name()).toBe('rect1');
+    expect(layer.children[3].name()).toBe('rect3');
   });
 
   it('changing order should not stop dragging', async function () {
@@ -948,7 +946,7 @@ describe('test reconciler', () => {
       layer.getStage().simulateMouseMove({ x: 10, y: 10 });
     });
 
-    expect(rect1.isDragging()).to.equal(true);
+    expect(rect1.isDragging()).toBe(true);
 
     kids = [
       <Rect key="3" name="rect3" />,
@@ -957,7 +955,7 @@ describe('test reconciler', () => {
     ];
     await rerender(<App kids={kids} />);
 
-    expect(rect1.isDragging()).to.equal(true);
+    expect(rect1.isDragging()).toBe(true);
     rect1.stopDrag();
   });
 
@@ -983,7 +981,7 @@ describe('test reconciler', () => {
     };
     const { stage } = await render(<App />);
 
-    expect(stage.findOne('Rect').fill()).to.equal('black');
+    expect(stage.findOne('Rect').fill()).toBe('black');
 
     await React.act(() => {
       stage.simulateMouseDown({ x: 50, y: 50 });
@@ -992,8 +990,8 @@ describe('test reconciler', () => {
       stage.simulateMouseMove({ x: 55, y: 55 });
     });
     window.stage = stage;
-    expect(stage.findOne('Rect').isDragging()).to.equal(true);
-    expect(stage.findOne('Rect').fill()).to.equal('red');
+    expect(stage.findOne('Rect').isDragging()).toBe(true);
+    expect(stage.findOne('Rect').fill()).toBe('red');
   });
 });
 
@@ -1022,8 +1020,8 @@ describe('Test context API', async function () {
 
   it('test correct set', async function () {
     const { stage } = await render(<App />);
-    expect(stage.width()).to.equal(200);
-    expect(stage.height()).to.equal(100);
+    expect(stage.width()).toBe(200);
+    expect(stage.height()).toBe(100);
   });
 });
 
@@ -1067,7 +1065,7 @@ describe('Test nested context API', async function () {
 
   it('test correct set', async function () {
     const { stage } = await render(<App />);
-    expect(stage.findOne('Rect').fill()).to.equal('black');
+    expect(stage.findOne('Rect').fill()).toBe('black');
   });
 });
 
@@ -1095,17 +1093,17 @@ describe('try lazy and suspense', async function () {
       }
     }
     const { stage } = await render(<App />);
-    expect(stage.find('Text').length).to.equal(1);
-    expect(stage.find('Shape').length).to.equal(1);
+    expect(stage.find('Text').length).toBe(1);
+    expect(stage.find('Shape').length).toBe(1);
 
     await React.act(() => {
       resolvePromise({
         default: () => <Rect />,
       });
     });
-    expect(stage.find('Text').length).to.equal(0);
-    expect(stage.find('Rect').length).to.equal(1);
-    expect(stage.find('Shape').length).to.equal(1);
+    expect(stage.find('Text').length).toBe(0);
+    expect(stage.find('Rect').length).toBe(1);
+    expect(stage.find('Shape').length).toBe(1);
   });
 
   it('suspends whole stage', async () => {
@@ -1140,7 +1138,7 @@ describe('try lazy and suspense', async function () {
 
     // render without lazy first
     const { stage, rerender } = await render(<App showLazy={false} />);
-    expect(stage.draggable()).to.equal(true);
+    expect(stage.draggable()).toBe(true);
     // then show lazy
     await rerender(<App showLazy={true} />);
     // wait till lazy component is loaded
@@ -1150,7 +1148,7 @@ describe('try lazy and suspense', async function () {
     let lastStage = Konva.stages[Konva.stages.length - 1];
     // make sure all properties are set correctly
     expect(lastStage).to.not.equal(stage);
-    expect(lastStage.draggable()).to.equal(true);
+    expect(lastStage.draggable()).toBe(true);
   });
 });
 
@@ -1176,7 +1174,7 @@ describe('Fragments', async function () {
 
   it('can use lazy and suspense', async function () {
     const { stage } = await render(<App />);
-    expect(stage.find('Rect').length).to.equal(2);
+    expect(stage.find('Rect').length).toBe(2);
   });
 });
 
@@ -1220,11 +1218,11 @@ describe('Hooks', async function () {
     };
     const { stage } = await render(<App />);
 
-    expect(stage.findOne('Rect').fill()).to.equal('black');
+    expect(stage.findOne('Rect').fill()).toBe('black');
     await React.act(() => {
       stage.simulateMouseDown({ x: 50, y: 50 });
     });
-    expect(stage.findOne('Rect').fill()).to.equal('red');
+    expect(stage.findOne('Rect').fill()).toBe('red');
   });
 
   it('check useEffect hook', async function () {
@@ -1242,11 +1240,11 @@ describe('Hooks', async function () {
     };
     const { stage, rerender } = await render(<App />);
 
-    expect(callCount).to.equal(1);
+    expect(callCount).toBe(1);
 
     rerender(<App randomProp={1} />);
 
-    expect(callCount).to.equal(2);
+    expect(callCount).toBe(2);
   });
 
   it('check useEffect hook 2', async function () {
@@ -1276,8 +1274,8 @@ describe('Hooks', async function () {
 
     const rect = stage.findOne('Rect');
 
-    expect(rect.name()).to.equal('rect name');
-    expect(callCount).to.equal(2);
+    expect(rect.name()).toBe('rect name');
+    expect(callCount).toBe(2);
   });
 
   it('check useImage hook', async function () {
@@ -1298,8 +1296,8 @@ describe('Hooks', async function () {
     const { stage } = await render(<App />);
 
     // not image while loading
-    expect(stage.findOne('Image').image()).to.equal(undefined);
-    expect(stage.findOne('Text').text()).to.equal('loading');
+    expect(stage.findOne('Image').image()).toBe(undefined);
+    expect(stage.findOne('Text').text()).toBe('loading');
 
     const img = new window.Image();
     img.src = url;
@@ -1308,10 +1306,8 @@ describe('Hooks', async function () {
         setTimeout(() => resolve(null), 50);
       };
     });
-    expect(stage.findOne('Image').image() instanceof window.Image).to.equal(
-      true
-    );
-    expect(stage.findOne('Text').text()).to.equal('loaded');
+    expect(stage.findOne('Image').image() instanceof window.Image).toBe(true);
+    expect(stage.findOne('Text').text()).toBe('loaded');
   });
 
   it('unsubscribe on unmount', async function () {
@@ -1332,8 +1328,8 @@ describe('Hooks', async function () {
     const { stage } = await render(<App />);
 
     // not image while loading
-    expect(stage.findOne('Image').image()).to.equal(undefined);
-    expect(stage.findOne('Text').text()).to.equal('loading');
+    expect(stage.findOne('Image').image()).toBe(undefined);
+    expect(stage.findOne('Text').text()).toBe('loading');
 
     const img = new window.Image();
     img.src = url;
@@ -1360,7 +1356,7 @@ describe('external', () => {
     }
 
     const { stage } = await render(<App />);
-    expect(typeof stage.findOne('Rect')._applyProps).to.equal('function');
+    expect(typeof stage.findOne('Rect')._applyProps).toBe('function');
   });
 });
 
@@ -1412,8 +1408,8 @@ describe('React StrictMode', () => {
     await new Promise((resolve) => setTimeout(resolve, 100));
     const lastStage = Konva.stages[Konva.stages.length - 1];
     const lastTransformer = lastStage.findOne('Transformer');
-    expect(lastTransformer.nodes().length).to.equal(1);
-    expect(lastTransformer.nodes()[0].fill()).to.equal('red');
+    expect(lastTransformer.nodes().length).toBe(1);
+    expect(lastTransformer.nodes()[0].fill()).toBe('red');
   });
 
   it('event listeners in strict mode', async function () {
@@ -1430,7 +1426,7 @@ describe('React StrictMode', () => {
         <App />
       </React.StrictMode>
     );
-    expect(stage.eventListeners.mousedown.length).to.equal(1);
+    expect(stage.eventListeners.mousedown.length).toBe(1);
   });
 });
 
@@ -1500,7 +1496,7 @@ describe.skip('update order', () => {
     const { stage } = await render(<App />);
     await store.dispatch();
     await new Promise((resolve) => setTimeout(resolve, 100));
-    expect(renderCallStack).to.deep.equal([
+    expect(renderCallStack).toEqual([
       'ViewLayer',
       'ViewText',
       'ViewLayer',
